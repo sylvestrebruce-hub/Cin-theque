@@ -487,6 +487,18 @@
   <div id="toastWrap" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] pointer-events-none"></div>
 
   <script>
+    function toast(msg) {
+  if (typeof showToast === 'function') return showToast(msg);
+  const el = document.getElementById('toast');
+  if (el) {
+    el.textContent = msg;
+    el.classList.remove('hidden', 'opacity-0');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+  } else {
+    console.log('[CinéThèque]', msg);
+  }
+}
     (() => {
       const STORAGE_KEY = 'cinetheque_v2_items';
       const PROFILE_KEY = 'cinetheque_v2_profile';
