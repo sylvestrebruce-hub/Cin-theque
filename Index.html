@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CinéThèque — Films & Séries (Material 3)</title>
+
+  <!-- Balises PWA & Mobile (Android / Pixel & iOS) -->
+  <meta name="theme-color" content="#0B0B0D" />
+  <meta name="background-color" content="#0B0B0D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CinéThèque" />
+  <meta name="description" content="Application PWA Material 3 monochrome (blanc, gris, noir) pour suivre tes films et séries vus, en cours ou à voir." />
+  <link id="dynamicManifestLink" rel="manifest" href="" />
+  <link id="dynamicTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Police Google Sans / Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            m3: {
+              bg: '#0B0B0D',
+              surface: '#121215',
+              surfaceLow: '#121215',
+              surfaceContainer: '#121215',
+              surfaceHigh: '#1A1A1E',
+              surfaceHighest: '#232328',
+              primary: '#FFFFFF',
+              onPrimary: '#0B0B0D',
+              primaryContainer: '#232328',
+              onPrimaryContainer: '#FFFFFF',
+              secondary: '#E5E5EA',
+              secondaryContainer: '#1A1A1E',
+              onSecondaryContainer: '#E5E5EA',
+              tertiary: '#B8B8C0',
+              outline: '#3C3C44',
+              outlineVariant: '#2E2E34',
+              onSurface: '#FFFFFF',
+              onSurfaceVariant: '#B8B8C0',
+              error: '#E5E5EA',
+              onError: '#0B0B0D',
+            }
+          },
+          borderRadius: {
+            'm3-sm': '12px',
+            'm3-md': '16px',
+            'm3-lg': '24px',
+            'm3-xl': '28px',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #0B0B0D;
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .poster-ratio { aspect-ratio: 2 / 3; }
+    .poster-overlay {
+      background: linear-gradient(to top, rgba(11, 11, 13, 0.96) 0%, rgba(11, 11, 13, 0.45) 45%, rgba(11, 11, 13, 0) 100%);
+    }
+    .m3-press:active { transform: scale(0.96); transition: transform 0.1s ease; }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45); }
+      70% { box-shadow: 0 0 0 11px rgba(255, 255, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+    }
+
+    .animate-slide-up { animation: slideUp 0.26s cubic-bezier(0.2, 0, 0, 1) forwards; }
+    .animate-fade-in { animation: fadeIn 0.18s cubic-bezier(0.2, 0, 0, 1) forwards; }
+    .animate-toast { animation: toastIn 0.22s cubic-bezier(0.2, 0, 0, 1) forwards; }
+    .mic-listening {
+      animation: micPulse 1.3s infinite;
+      background-color: #FFFFFF !important;
+      color: #0B0B0D !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-m3-primary selection:text-m3-onPrimary">
+
+  <!-- HEADER STICKY MATERIAL 3 -->
+  <header class="sticky top-0 z-30 bg-m3-bg/95 backdrop-blur-xl border-b border-m3-outlineVariant">
+    <div class="max-w-7xl mx-auto px-4 pt-3 pb-2.5 sm:px-6">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Identité app (desktop) -->
+        <div class="hidden sm:flex items-center gap-2.5 pr-2 shrink-0">
+          <div class="w-10 h-10 rounded-full bg-m3-primaryContainer text-m3-onPrimaryContainer flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-bold leading-tight text-m3-onSurface">CinéThèque</h1>
+            <p id="headerSubtitle" class="text-[11px] text-m3-onSurfaceVariant">Sauvegarde locale</p>
+          </div>
+        </div>
+
+        <!-- Barre de recherche pill + micro -->
+        <div class="relative flex-1 group">
+          <svg class="w-5 h-5 text-m3-onSurfaceVariant group-focus-within:text-m3-primary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Rechercher un film ou une série..."
+            class="w-full h-12 pl-11 pr-20 rounded-full bg-m3-surfaceHigh text-m3-onSurface placeholder-m3-onSurfaceVariant/75 text-sm sm:text-[15px] focus:outline-none focus:ring-2 focus:ring-m3-primary/70 focus:bg-m3-surfaceHighest transition-all"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="Effacer"
+            class="hidden absolute right-11 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-m3-onSurfaceVariant hover:bg-m3-outlineVariant">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+          <button
+            id="voiceBtn"
+            type="button"
+            aria-label="Recherche vocale"
+            title="Recherche vocale (fr-FR)"
+            class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-m3-onSurfaceVariant hover:text-m3-primary hover:bg-m3-outlineVariant transition-all m3-press">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Bouton profil / cloud -->
+        <button
+          id="accountBtn"
+          type="button"
+          title="Profil & Cloud"
+          class="shrink-0 w-10 h-10 rounded-full border border-m3-outline bg-m3-surfaceHigh hover:border-m3-primary text-m3-primary flex items-center justify-center text-xs font-bold m3-press">
+          <span id="accountBadge">LOC</span>
+        </button>
+
+        <!-- Menu overflow -->
+        <div class="relative shrink-0">
+          <button
+            id="menuBtn"
+            type="button"
+            aria-label="Menu"
+            class="w-12 h-12 rounded-full bg-m3-surfaceHigh hover:bg-m3-surfaceHighest text-m3-onSurfaceVariant hover:text-m3-onSurface flex items-center justify-center m3-press">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
+            </svg>
+          </button>
+
+          <div id="menuDropdown" class="hidden absolute right-0 mt-2 w-60 rounded-m3-md bg-m3-surfaceHigh border border-m3-outlineVariant shadow-2xl py-2 z-50 animate-fade-in">
+            <button id="installBtn" type="button" class="w-full px-4 py-2.5 text-left text-sm text-m3-onSurface hover:bg-m3-surfaceHighest flex items-center gap-3">
+              <svg class="w-4 h-4 text-m3-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+              </svg>
+              Installer l'appli (PWA)
+            </button>
+            <div class="my-1.5 border-t border-m3-outlineVariant"></div>
+            <button id="exportBtn" type="button" class="w-full px-4 py-2.5 text-left text-sm text-m3-onSurface hover:bg-m3-surfaceHighest flex items-center gap-3">
+              <svg class="w-4 h-4 text-m3-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Exporter JSON
+            </button>
+            <label class="w-full px-4 py-2.5 text-left text-sm text-m3-onSurface hover:bg-m3-surfaceHighest flex items-center gap-3 cursor-pointer">
+              <svg class="w-4 h-4 text-m3-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+              Importer JSON
+              <input id="importInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <div class="my-1.5 border-t border-m3-outlineVariant"></div>
+            <button id="manualMenuBtn" type="button" class="w-full px-4 py-2.5 text-left text-sm text-m3-onSurface hover:bg-m3-surfaceHighest flex items-center gap-3">
+              <svg class="w-4 h-4 text-m3-tertiary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              Ajout manuel
+            </button>
+            <button id="diagMenuBtn" type="button" class="w-full px-4 py-2.5 text-left text-sm text-m3-onSurfaceVariant hover:text-m3-onSurface hover:bg-m3-surfaceHighest flex items-center gap-3">
+              <svg class="w-4 h-4 text-m3-onSurfaceVariant" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Diagnostic recherche
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtres type + statut + tri -->
+      <div class="flex items-center justify-between gap-2 mt-3 overflow-x-auto no-scrollbar pb-0.5">
+        <div class="flex items-center gap-2 shrink-0" id="typeChips">
+          <button data-type="all" class="type-chip h-8 px-3.5 rounded-full text-xs sm:text-sm font-medium m3-press">Tous <span id="cntAll" class="opacity-75">0</span></button>
+          <button data-type="movie" class="type-chip h-8 px-3.5 rounded-full text-xs sm:text-sm font-medium m3-press">Films <span id="cntMovie" class="opacity-75">0</span></button>
+          <button data-type="series" class="type-chip h-8 px-3.5 rounded-full text-xs sm:text-sm font-medium m3-press">Séries <span id="cntSeries" class="opacity-75">0</span></button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 pl-2">
+          <select id="statusFilter" class="h-8 px-3 rounded-full bg-m3-surfaceContainer border border-m3-outlineVariant text-xs sm:text-sm text-m3-onSurface focus:outline-none focus:ring-1 focus:ring-m3-primary">
+            <option value="all">Tous statuts</option>
+            <option value="watched">Vus</option>
+            <option value="watching">En cours</option>
+            <option value="watchlist">À voir</option>
+          </select>
+
+          <select id="sortSelect" class="h-8 px-3 rounded-full bg-m3-surfaceContainer border border-m3-outlineVariant text-xs sm:text-sm text-m3-onSurface focus:outline-none focus:ring-1 focus:ring-m3-primary">
+            <option value="alpha-asc">A – Z</option>
+            <option value="alpha-desc">Z – A</option>
+            <option value="rating-desc">Mieux notés</option>
+            <option value="year-desc">Plus récents</option>
+            <option value="year-asc">Plus anciens</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 pb-28">
+    <!-- Résultats recherche catalogue mondial -->
+    <section id="onlineSection" class="hidden mb-8 animate-fade-in">
+      <div class="rounded-m3-xl bg-m3-surfaceContainer border border-m3-outlineVariant p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-semibold text-m3-onSurface truncate">
+              Catalogue mondial : « <span id="queryLabel" class="text-m3-primary"></span> »
+            </h2>
+            <p class="text-[11px] text-m3-onSurfaceVariant">iTunes (Films) & TVMaze (Séries) • Sans clé API</p>
+          </div>
+          <button id="closeOnlineBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-m3-surfaceHigh hover:bg-m3-surfaceHighest text-m3-onSurfaceVariant">
+            Fermer
+          </button>
+        </div>
+
+        <div id="searchLoading" class="hidden py-8 flex flex-col items-center gap-2.5">
+          <div class="w-7 h-7 border-2 border-m3-primary/30 border-t-m3-primary rounded-full animate-spin"></div>
+          <p class="text-xs text-m3-onSurfaceVariant">Recherche en cours...</p>
+        </div>
+
+        <div id="searchEmpty" class="hidden py-7 text-center">
+          <p class="text-sm text-m3-onSurfaceVariant mb-3">Aucun résultat trouvé.</p>
+          <button id="emptySearchManualBtn" type="button" class="px-4 py-2 rounded-full bg-m3-primary text-m3-onPrimary text-xs font-semibold">
+            + Ajouter manuellement
+          </button>
+        </div>
+
+        <!-- Onglets rapides Films / Séries dans les résultats -->
+        <div id="searchTabsBar" class="hidden flex items-center justify-between gap-2 mb-3 pb-2 border-b border-m3-outlineVariant/60">
+          <div class="flex items-center gap-1.5" id="searchFilterTabs">
+            <button type="button" data-sfilter="all" class="sfilter-btn h-7 px-3 rounded-full text-xs font-semibold bg-m3-primaryContainer text-m3-onPrimaryContainer">Tous <span id="sCntAll" class="opacity-75">0</span></button>
+            <button type="button" data-sfilter="movie" class="sfilter-btn h-7 px-3 rounded-full text-xs font-semibold bg-m3-surfaceHigh text-m3-onSurfaceVariant border border-m3-outlineVariant">Films <span id="sCntMovie" class="opacity-75">0</span></button>
+            <button type="button" data-sfilter="series" class="sfilter-btn h-7 px-3 rounded-full text-xs font-semibold bg-m3-surfaceHigh text-m3-onSurfaceVariant border border-m3-outlineVariant">Séries <span id="sCntSeries" class="opacity-75">0</span></button>
+          </div>
+          <span id="searchSourceHint" class="text-[10px] text-m3-onSurfaceVariant hidden sm:inline"></span>
+        </div>
+
+        <div id="searchResults" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- Titre collection -->
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2.5">
+        <h2 class="text-lg sm:text-xl font-bold text-m3-onSurface">Ma liste</h2>
+        <span id="visibleBadge" class="px-2.5 py-0.5 rounded-full bg-m3-secondaryContainer text-m3-onSecondaryContainer text-xs font-semibold">0</span>
+      </div>
+      <span class="text-xs text-m3-onSurfaceVariant hidden sm:inline">Tri A–Z sans Le / La / Les / The</span>
+    </div>
+
+    <!-- Grille jaquettes -->
+    <div id="gridContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-5"></div>
+
+    <!-- État vide -->
+    <div id="emptyState" class="hidden py-20 text-center flex flex-col items-center">
+      <div class="w-16 h-16 rounded-m3-xl bg-m3-surfaceHigh text-m3-onSurfaceVariant flex items-center justify-center mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+        </svg>
+      </div>
+      <h3 class="text-base font-semibold text-m3-onSurface mb-1">Ta liste est vide</h3>
+      <p class="text-sm text-m3-onSurfaceVariant max-w-xs mb-5">Utilise la recherche ou le micro en haut pour ajouter ton premier film ou ta première série.</p>
+      <button id="emptyManualBtn" type="button" class="px-5 py-2.5 rounded-full bg-m3-primaryContainer text-m3-onPrimaryContainer text-sm font-semibold m3-press">
+        + Ajout manuel
+      </button>
+    </div>
+  </main>
+
+  <!-- FAB Material 3 -->
+  <button
+    id="fabBtn"
+    type="button"
+    aria-label="Ajouter manuellement"
+    class="fixed right-5 bottom-6 z-40 h-14 px-5 rounded-m3-md bg-m3-primaryContainer hover:brightness-110 text-m3-onPrimaryContainer shadow-xl border border-m3-primary/20 flex items-center gap-2 font-semibold text-sm m3-press">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+    </svg>
+    <span class="hidden sm:inline">Ajouter</span>
+  </button>
+
+  <!-- BOTTOM SHEET : DÉTAIL -->
+  <div id="detailBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-m3-xl sm:rounded-m3-xl bg-m3-surfaceContainer border-t sm:border border-m3-outlineVariant p-5 sm:p-6 animate-slide-up">
+      <div class="sm:hidden w-10 h-1 rounded-full bg-m3-outlineVariant mx-auto mb-3"></div>
+      <div class="flex gap-4 items-start">
+        <div id="detailPoster" class="w-24 shrink-0 rounded-m3-md overflow-hidden poster-ratio bg-m3-surfaceHigh"></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-2">
+            <span id="detailBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-m3-secondaryContainer text-m3-onSecondaryContainer"></span>
+            <button id="closeDetailBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-m3-onSurfaceVariant hover:bg-m3-surfaceHighest">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          <h3 id="detailTitle" class="text-lg font-bold text-m3-onSurface mt-1.5"></h3>
+          <p id="detailYear" class="text-xs text-m3-onSurfaceVariant"></p>
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-3 gap-2" id="statusGroup">
+        <button type="button" data-status="watched" class="status-btn h-10 rounded-full text-xs font-semibold border">Vu</button>
+        <button type="button" data-status="watching" class="status-btn h-10 rounded-full text-xs font-semibold border">En cours</button>
+        <button type="button" data-status="watchlist" class="status-btn h-10 rounded-full text-xs font-semibold border">À voir</button>
+      </div>
+
+      <div class="mt-4 p-4 rounded-m3-lg bg-m3-surfaceHigh">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-m3-onSurfaceVariant uppercase">Note</span>
+          <span id="detailRatingText" class="text-sm font-bold text-m3-primary">0 / 5</span>
+        </div>
+        <div id="detailStars" class="flex items-center gap-1.5"></div>
+      </div>
+
+      <div id="seriesProgressBox" class="hidden mt-4 grid grid-cols-2 gap-3">
+        <div class="p-3 rounded-m3-md bg-m3-surfaceHigh">
+          <label for="seasonInput" class="block text-[11px] font-semibold text-m3-onSurfaceVariant uppercase mb-1">Saison</label>
+          <input id="seasonInput" type="number" min="1" max="99" class="w-full bg-m3-surfaceHighest rounded-m3-sm px-3 py-2 text-sm text-m3-onSurface focus:outline-none focus:ring-2 focus:ring-m3-primary" />
+        </div>
+        <div class="p-3 rounded-m3-md bg-m3-surfaceHigh">
+          <label for="episodeInput" class="block text-[11px] font-semibold text-m3-onSurfaceVariant uppercase mb-1">Épisode</label>
+          <input id="episodeInput" type="number" min="1" max="999" class="w-full bg-m3-surfaceHighest rounded-m3-sm px-3 py-2 text-sm text-m3-onSurface focus:outline-none focus:ring-2 focus:ring-m3-primary" />
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <label for="notesInput" class="block text-xs font-semibold text-m3-onSurfaceVariant uppercase mb-1.5">Note personnelle</label>
+        <textarea id="notesInput" rows="3" placeholder="Ton avis..." class="w-full rounded-m3-md bg-m3-surfaceHigh border border-m3-outlineVariant/60 p-3 text-sm text-m3-onSurface focus:outline-none focus:ring-2 focus:ring-m3-primary resize-none"></textarea>
+      </div>
+
+      <div class="mt-6 flex items-center justify-between gap-3">
+        <button id="deleteBtn" type="button" class="h-11 px-4 rounded-full bg-m3-error/15 text-m3-error text-sm font-semibold m3-press">Supprimer</button>
+        <button id="saveDetailBtn" type="button" class="h-11 px-6 rounded-full bg-m3-primary text-m3-onPrimary text-sm font-semibold m3-press">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : AJOUT MANUEL -->
+  <div id="manualBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <form id="manualForm" class="w-full sm:max-w-md rounded-t-m3-xl sm:rounded-m3-xl bg-m3-surfaceContainer border-t sm:border border-m3-outlineVariant p-5 sm:p-6 animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-m3-onSurface">Ajout manuel</h3>
+        <button id="closeManualBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-m3-onSurfaceVariant hover:bg-m3-surfaceHighest">✕</button>
+      </div>
+      <div class="space-y-3.5">
+        <input id="manualTitle" type="text" required placeholder="Titre *" class="w-full h-11 px-4 rounded-m3-sm bg-m3-surfaceHigh text-sm text-m3-onSurface focus:outline-none focus:ring-2 focus:ring-m3-primary" />
+        <div class="grid grid-cols-2 gap-3">
+          <select id="manualType" class="h-11 px-3 rounded-m3-sm bg-m3-surfaceHigh text-sm text-m3-onSurface">
+            <option value="movie">Film</option>
+            <option value="series">Série</option>
+          </select>
+          <input id="manualYear" type="number" min="1888" max="2035" placeholder="Année" class="h-11 px-3 rounded-m3-sm bg-m3-surfaceHigh text-sm text-m3-onSurface" />
+        </div>
+        <select id="manualStatus" class="w-full h-11 px-3 rounded-m3-sm bg-m3-surfaceHigh text-sm text-m3-onSurface">
+          <option value="watched">Vu</option>
+          <option value="watching">En cours</option>
+          <option value="watchlist">À voir</option>
+        </select>
+        <input id="manualPoster" type="url" placeholder="URL jaquette (optionnel)" class="w-full h-11 px-4 rounded-m3-sm bg-m3-surfaceHigh text-sm text-m3-onSurface" />
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button id="cancelManualBtn" type="button" class="h-11 px-4 rounded-full text-sm text-m3-onSurfaceVariant">Annuler</button>
+        <button type="submit" class="h-11 px-6 rounded-full bg-m3-primary text-m3-onPrimary text-sm font-semibold m3-press">Ajouter</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODALE : PROFIL & CLOUD -->
+  <div id="accountBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md rounded-t-m3-xl sm:rounded-m3-xl bg-m3-surfaceContainer border border-m3-outlineVariant p-5 sm:p-6 animate-slide-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-m3-onSurface">Profil & Confidentialité</h3>
+        <button id="closeAccountBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-m3-onSurfaceVariant">✕</button>
+      </div>
+      <p class="text-xs text-m3-onSurfaceVariant leading-relaxed mb-4">
+        Par défaut, tes données restent en local sur ton Pixel (<code class="text-m3-primary">localStorage</code>). Tu peux aussi activer un profil local simulé ou connecter Firebase/Firestore avec des règles privées par UID.
+      </p>
+      <div class="p-3.5 rounded-m3-md bg-m3-surfaceHigh text-xs text-m3-onSurfaceVariant space-y-1 mb-4">
+        <p class="font-semibold text-m3-onSurface">Règles Firestore privées recommandées :</p>
+        <code class="block text-[11px] text-m3-primary break-all">allow read, write: if request.auth != null && request.auth.uid == userId;</code>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <button id="toggleSimGoogleBtn" type="button" class="h-10 px-4 rounded-full bg-m3-secondaryContainer text-m3-onSecondaryContainer text-xs font-semibold m3-press">
+          Simuler connexion Google
+        </button>
+        <button id="okAccountBtn" type="button" class="h-10 px-5 rounded-full bg-m3-primary text-m3-onPrimary text-xs font-semibold m3-press">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : INSTALLATION PWA & FICHIERS -->
+  <div id="installBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md rounded-t-m3-xl sm:rounded-m3-xl bg-m3-surfaceContainer border border-m3-outlineVariant p-5 sm:p-6 animate-slide-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-m3-onSurface">Installer CinéThèque</h3>
+        <button id="closeInstallBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-m3-onSurfaceVariant">✕</button>
+      </div>
+      <p class="text-xs text-m3-onSurfaceVariant leading-relaxed mb-4">
+        Sur Chrome (Pixel / Android) : menu <strong class="text-m3-onSurface">⋮</strong> → <strong class="text-m3-primary">Installer l'application</strong>. Pour GitHub Pages, télécharge les deux fichiers ci-dessous à côté de <code class="text-m3-primary">index.html</code> :
+      </p>
+      <div class="flex gap-2 mb-5">
+        <button id="dlManifestBtn" type="button" class="h-9 px-4 rounded-full bg-m3-secondaryContainer text-m3-onSecondaryContainer text-xs font-semibold m3-press">manifest.json</button>
+        <button id="dlSwBtn" type="button" class="h-9 px-4 rounded-full bg-m3-secondaryContainer text-m3-onSecondaryContainer text-xs font-semibold m3-press">sw.js</button>
+      </div>
+      <div class="flex justify-end">
+        <button id="okInstallBtn" type="button" class="h-10 px-5 rounded-full bg-m3-primary text-m3-onPrimary text-xs font-semibold m3-press">Compris</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : DIAGNOSTIC RECHERCHE -->
+  <div id="diagBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md rounded-t-m3-xl sm:rounded-m3-xl bg-m3-surfaceContainer border border-m3-outlineVariant p-5 sm:p-6 animate-slide-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-m3-onSurface">Diagnostic recherche</h3>
+        <button id="closeDiagBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-m3-onSurfaceVariant">✕</button>
+      </div>
+      <p class="text-xs text-m3-onSurfaceVariant mb-3">
+        Dernière requête : <span id="diagQuery" class="text-m3-primary font-semibold">—</span>
+      </p>
+      <div id="diagList" class="space-y-2 text-xs mb-4">
+        <div class="p-3 rounded-m3-sm bg-m3-surfaceHigh text-m3-onSurfaceVariant">Lance une recherche pour voir l'état des sources.</div>
+      </div>
+      <div class="flex justify-end">
+        <button id="okDiagBtn" type="button" class="h-10 px-5 rounded-full bg-m3-primary text-m3-onPrimary text-xs font-semibold m3-press">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastWrap" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] pointer-events-none"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'cinetheque_v2_items';
+      const PROFILE_KEY = 'cinetheque_v2_profile';
+
+      const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#1A1A1E"/>
+        <rect x="36" y="36" width="440" height="440" rx="88" fill="#0B0B0D" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="10"/>
+        <path d="M168 128v256M344 128v256M104 192h64m176 0h64M104 256h304M104 320h64m176 0h64M120 384h272a16 16 0 0016-16V144a16 16 0 00-16-16H120a16 16 0 00-16 16v224a16 16 0 0016 16z" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+      const ICON_URI = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(ICON_SVG)}`;
+      const MANIFEST_OBJ = {
+        name: 'CinéThèque',
+        short_name: 'CinéThèque',
+        description: 'Suivi films et séries Material 3 Monochrome.',
+        start_url: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#0B0B0D',
+        theme_color: '#0B0B0D',
+        lang: 'fr',
+        icons: [{ src: ICON_URI, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+      };
+      const SW_TEXT = `const CACHE='cinetheque-v2';const ASSETS=['./','./index.html','./manifest.json'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});`;
+
+      document.getElementById('dynamicFavicon').href = ICON_URI;
+      document.getElementById('dynamicTouchIcon').href = ICON_URI;
+      document.getElementById('dynamicManifestLink').href = URL.createObjectURL(new Blob([JSON.stringify(MANIFEST_OBJ, null, 2)], { type: 'application/manifest+json' }));
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      let items = loadItems();
+      let profile = loadProfile();
+      let typeFilter = 'all';
+      let statusFilter = 'all';
+      let sortMode = 'alpha-asc';
+      let editingId = null;
+      let tempRating = 0;
+      let tempStatus = 'watched';
+      let searchTimer = null;
+      let searchToken = 0;
+      let lastSearchResults = [];
+      let searchFilter = 'all';
+      let deferredPrompt = null;
+      let lastDiag = { query: '—', sources: [] };
+
+      const $ = id => document.getElementById(id);
+      const searchInput = $('searchInput');
+      const clearSearchBtn = $('clearSearchBtn');
+      const voiceBtn = $('voiceBtn');
+      const onlineSection = $('onlineSection');
+      const queryLabel = $('queryLabel');
+      const searchLoading = $('searchLoading');
+      const searchEmpty = $('searchEmpty');
+      const searchResults = $('searchResults');
+      const gridContainer = $('gridContainer');
+      const emptyState = $('emptyState');
+      const visibleBadge = $('visibleBadge');
+      const headerSubtitle = $('headerSubtitle');
+      const accountBadge = $('accountBadge');
+      const menuDropdown = $('menuDropdown');
+
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (_) { return []; }
+      }
+      function saveItems() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (_) {}
+      }
+      function loadProfile() {
+        try {
+          return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"mode":"local","label":"LOC"}');
+        } catch (_) { return { mode: 'local', label: 'LOC' }; }
+      }
+      function saveProfile() {
+        try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (_) {}
+      }
+
+      function syncProfileUI() {
+        accountBadge.textContent = profile.label;
+        headerSubtitle.textContent = profile.mode === 'google' ? 'Profil Google (simulé)' : 'Sauvegarde locale';
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function sortTitle(title) {
+        return String(title || '').trim().toLowerCase()
+          .replace(/^(le |la |les |l'|l’|un |une |des |the |a |an )/i, '')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function fallbackPoster(title, type) {
+        const palettes = [['#232328', '#0B0B0D'], ['#2E2E34', '#121215'], ['#1A1A1E', '#0B0B0D'], ['#3C3C44', '#121215']];
+        let h = 0;
+        for (let i = 0; i < title.length; i++) h = (h * 31 + title.charCodeAt(i)) | 0;
+        const [c1, c2] = palettes[Math.abs(h) % palettes.length];
+        const svgBadge = type === 'series'
+          ? `<svg class="w-3.5 h-3.5 text-white/60" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg>`
+          : `<svg class="w-3.5 h-3.5 text-white/60" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/></svg>`;
+        return `<div class="w-full h-full flex flex-col justify-between p-3 border border-[#2E2E34]" style="background:linear-gradient(155deg,${c1},${c2})"><div class="flex items-center justify-between"><span class="text-[9px] font-bold tracking-widest text-[#B8B8C0]">${type === 'series' ? 'SÉRIE' : 'FILM'}</span>${svgBadge}</div><p class="text-xs sm:text-sm font-bold text-white leading-tight line-clamp-4">${escapeHtml(title)}</p><span class="h-0.5 w-7 bg-white/40 rounded-full"></span></div>`;
+      }
+      window.__fallback = fallbackPoster;
+
+      // Catalogue intégré d'environ 150 films cultes & récents (FR, US, anime, SF, action, comédie, horreur)
+      const BUILTIN_MOVIES = [
+        ['2001: L’Odyssée de l’espace', '1968'], ['12 Hommes en colère', '1957'], ['1917', '2019'],
+        ['À bout de souffle', '1960'], ['Akira', '1988'], ['Alien, le huitième passager', '1979'],
+        ['Aliens, le retour', '1986'], ['Amadeus', '1984'], ['American Beauty', '1999'],
+        ['American Psycho', '2000'], ['Anatomie d’une chute', '2023'], ['Apocalypse Now', '1979'],
+        ['Arrival', '2016'], ['Avatar', '2009'], ['Avatar : La Voie de l’eau', '2022'],
+        ['Baby Driver', '2017'], ['Retour vers le futur', '1985'], ['Barbie', '2023'],
+        ['Batman Begins', '2005'], ['The Batman', '2022'], ['Beau Travail', '1999'],
+        ['Blade Runner', '1982'], ['Blade Runner 2049', '2017'], ['Bohemian Rhapsody', '2018'],
+        ['Les Affranchis', '1990'], ['Brazil', '1985'], ['Camping', '2006'],
+        ['Casablanca', '1942'], ['Casino', '1995'], ['Catch Me If You Can', '2002'],
+        ['Chinatown', '1974'], ['Le Château ambulant', '2004'], ['La Cité de Dieu', '2002'],
+        ['Citizen Kane', '1941'], ['Climax', '2018'], ['Heat', '1995'],
+        ['Coco', '2017'], ['Collateral', '2004'], ['Le Comte de Monte-Cristo', '2024'],
+        ['Conjuring : Les Dossiers Warren', '2013'], ['Cookie', '2013'], ['Le Dîner de cons', '1998'],
+        ['Django Unchained', '2012'], ['Donnie Darko', '2001'], ['Drive', '2011'],
+        ['Dune', '2021'], ['Dune : Deuxième Partie', '2024'], ['Dunkerque', '2017'],
+        ['Eternal Sunshine of the Spotless Mind', '2004'], ['Ex Machina', '2014'], ['Les Évadés', '1994'],
+        ['L’Exorciste', '1973'], ['Le Fabuleux Destin d’Amélie Poulain', '2001'], ['Fahrenheit 451', '1966'],
+        [' Fargo', '1996'], ['Fight Club', '1999'], [' Forrest Gump', '1994'],
+        ['Freaks', '1932'], ['Full Metal Jacket', '1987'], ['Gattaca', '1997'],
+        [' Gladiator', '2000'], ['Gladiator II', '2024'], ['Gone Girl', '2014'],
+        ['Le Grand Bleu', '1988'], ['La Haine', '1995'], ['Harry Potter à l’école des sorciers', '2001'],
+        ['Her', '2013'], ['Hérédité', '2018'], ['Histoire de fantômes chinois', '1987'],
+        ['Inception', '2010'], ['Indiana Jones et les Aventuriers de l’arche perdue', '1981'], ['Inglourious Basterds', '2009'],
+        ['Insomnia', '2002'], ['Interstellar', '2014'], ['Intouchables', '2011'],
+        ['Irréversible', '2002'], ['It Follows', '2014'], ['Jackie Brown', '1997'],
+        ['Joker', '2019'], ['Jurassic Park', '1993'], ['Kill Bill : Volume 1', '2003'],
+        ['La La Land', '2016'], ['Léon', '1994'], ['Logan', '2017'],
+        ['Mad Max : Fury Road', '2015'], ['Magnolia', '1999'], ['Matrix', '1999'],
+        ['Matrix Reloaded', '2003'], ['Memento', '2000'], ['Metropolis', '1927'],
+        ['Midsommar', '2019'], ['Million Dollar Baby', '2004'], [' Minority Report', '2002'],
+        ['Mon voisin Totoro', '1988'], ['Moonlight', '2016'], [' Mulholland Drive', '2001'],
+        ['No Country for Old Men', '2007'], ['Nosferatu', '1922'], ['Old Boy', '2003'],
+        ['Oppenheimer', '2023'], ['OSS 117 : Le Caire, nid d’espions', '2006'], ['Parasite', '2019'],
+        ['Le Parrain', '1972'], ['Le Parrain, 2e partie', '1974'], ['Perfect Days', '2023'],
+        ['Persona', '1966'], ['Le Pianiste', '2002'], ['Pirates des Caraïbes', '2003'],
+        ['Le Prestige', '2006'], ['Princess Mononoke', '1997'], ['Prisoners', '2013'],
+        ['Psychose', '1960'], ['Pulp Fiction', '1994'], ['Quai des Orfèvres', '1947'],
+        ['Rage', '1995'], ['La Liste de Schindler', '1993'], ['Se7en', '1995'],
+        ['Sens et Sentiments', '1995'], ['Seven Samurai', '1954'], ['Shining', '1980'],
+        ['Shutter Island', '2010'], ['Le Silence des agneaux', '1991'], ['Sing Street', '2016'],
+        ['Sixième Sens', '1999'], ['Snatch', '2000'], ['Social Network', '2010'],
+        ['Solaris', '1972'], ['Spider-Man : New Generation', '2018'], ['Stalker', '1979'],
+        ['Star Wars : Épisode IV', '1977'], ['Star Wars : Épisode V', '1980'], ['Suspiria', '1977'],
+        ['Taxi Driver', '1976'], ['Tenet', '2020'], ['Terminator 2', '1991'],
+        ['The Dark Knight', '2008'], ['The Departed', '2006'], ['The Grand Budapest Hotel', '2014'],
+        ['The Lighthouse', '2019'], ['The Truman Show', '1998'], ['There Will Be Blood', '2007'],
+        ['Titanic', '1997'], ['Tokyo Story', '1953'], ['Toy Story', '1995'],
+        ['Trainspotting', '1996'], ['True Romance', '1993'], ['Vertigo', '1958'],
+        ['Le Voyage de Chihiro', '2001'], ['WALL-E', '2008'], ['Whiplash', '2014'],
+        ['Zodiac', '2007'], ['La Zone d’intérêt', '2023'], ['Astérix et Obélix : Mission Cléopâtre', '2002'],
+        ['La Traversée de Paris', '1956'], ['Les Tontons flingueurs', '1963'], ['RRR', '2022'],
+        ['Everything Everywhere All at Once', '2022'], ['Poor Things', '2023'], ['Sinners', '2025'],
+        ['Flow', '2024'], ['Nosferatu (2024)', '2024'], ['Mickey 17', '2025'],
+        ['28 Ans plus tard', '2025'], ['Superman', '2025'], ['Les Quatre Fantastiques', '2025'],
+        ['Alien: Romulus', '2024'], ['Furiosa', '2024'], ['Challengers', '2024'],
+        ['Civil War', '2024'], ['Le Robot sauvage', '2024'], ['A Real Pain', '2024'],
+        ['The Brutalist', '2024'], ['Conclave', '2024'], ['Anora', '2024'],
+        ['Le Garçon et le Héron', '2023'], ['Your Name', '2016'], ['Akira (Remaster)', '1988']
+      ].map(([title, year], idx) => ({
+        externalId: `builtin-movie-${idx}-${sortTitle(title).replace(/[^a-z0-9]/g, '').slice(0, 12)}`,
+        title: title.trim(),
+        type: 'movie',
+        year,
+        poster: ''
+      }));
+
+      function normalizeSearchText(s) {
+        return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function fetchItunesJsonp(term, country = 'FR') {
+        return new Promise((resolve, reject) => {
+          const cbName = `__itunesCb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          const script = document.createElement('script');
+          const timeout = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 4500);
+          function cleanup() { clearTimeout(timeout); delete window[cbName]; if (script.parentNode) script.remove(); }
+          window[cbName] = data => { cleanup(); resolve(data); };
+          script.onerror = () => { cleanup(); reject(new Error('jsonp')); };
+          script.src = `https://itunes.apple.com/search?media=movie&entity=movie&limit=10&country=${country}&term=${encodeURIComponent(term)}&callback=${cbName}`;
+          document.body.appendChild(script);
+        });
+      }
+
+      async function fetchItunesMovies(clean) {
+        const enc = encodeURIComponent(clean);
+        for (const country of ['fr', 'us']) {
+          try {
+            const res = await fetch(`https://itunes.apple.com/search?media=movie&entity=movie&limit=10&country=${country}&term=${enc}`);
+            if (res.ok) {
+              const json = await res.json();
+              if (Array.isArray(json?.results) && json.results.length) {
+                return json.results.map(m => ({
+                  externalId: `itunes-${m.trackId}`,
+                  title: m.trackName,
+                  type: 'movie',
+                  year: (m.releaseDate || '').slice(0, 4),
+                  poster: m.artworkUrl100 ? m.artworkUrl100.replace(/100x100bb/i, '600x900bb') : ''
+                })).filter(x => x.title);
+              }
+            }
+          } catch (_) {}
+          try {
+            const jsonp = await fetchItunesJsonp(clean, country.toUpperCase());
+            if (Array.isArray(jsonp?.results) && jsonp.results.length) {
+              return jsonp.results.map(m => ({
+                externalId: `itunes-${m.trackId}`,
+                title: m.trackName,
+                type: 'movie',
+                year: (m.releaseDate || '').slice(0, 4),
+                poster: m.artworkUrl100 ? m.artworkUrl100.replace(/100x100bb/i, '600x900bb') : ''
+              })).filter(x => x.title);
+            }
+          } catch (_) {}
+        }
+        return [];
+      }
+
+      async function fetchWikipediaLangMovies(lang, clean) {
+        try {
+          const params = new URLSearchParams({
+            action: 'query',
+            generator: 'search',
+            gsrsearch: `${clean} film`,
+            gsrnamespace: '0',
+            gsrlimit: '6',
+            prop: 'pageimages|extracts',
+            exintro: '1',
+            explaintext: '1',
+            exchars: '120',
+            piprop: 'thumbnail',
+            pithumbsize: '480',
+            format: 'json',
+            origin: '*'
+          });
+          const res = await fetch(`https://${lang}.wikipedia.org/w/api.php?${params.toString()}`);
+          if (!res.ok) return [];
+          const data = await res.json();
+          const pages = Object.values(data?.query?.pages || {});
+          return pages
+            .filter(p => p && p.title)
+            .map(p => {
+              const yearMatch = (p.extract || '').match(/\b(19\d\d|20\d\d)\b/);
+              const cleanTitle = String(p.title).replace(/\s*\([^)]*(film|movie|série|TV)[^)]*\)\s*$/i, '').trim();
+              return {
+                externalId: `wiki-${lang}-${p.pageid}`,
+                title: cleanTitle || p.title,
+                type: 'movie',
+                year: yearMatch ? yearMatch[1] : '',
+                poster: p.thumbnail?.source ? p.thumbnail.source.replace(/^http:/, 'https:') : ''
+              };
+            });
+        } catch (_) {
+          return [];
+        }
+      }
+
+      async function fetchArchiveMovies(clean) {
+        try {
+          const q = encodeURIComponent(`(${clean}) AND mediatype:movies`);
+          const res = await fetch(`https://archive.org/advancedsearch.php?q=${q}&fl[]=identifier,title,year&rows=6&page=1&output=json`);
+          if (!res.ok) return [];
+          const json = await res.json();
+          const docs = json?.response?.docs || [];
+          return docs
+            .filter(d => d.title)
+            .map(d => ({
+              externalId: `archive-${d.identifier}`,
+              title: Array.isArray(d.title) ? d.title[0] : String(d.title),
+              type: 'movie',
+              year: String(d.year || '').slice(0, 4),
+              poster: d.identifier ? `https://archive.org/services/img/${encodeURIComponent(d.identifier)}` : ''
+            }));
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function searchBuiltinMovies(clean) {
+        const qNorm = normalizeSearchText(clean);
+        return BUILTIN_MOVIES.filter(m => normalizeSearchText(m.title).includes(qNorm)).slice(0, 12);
+      }
+
+      function renderSearchResultCard(r) {
+        const exists = items.some(i => i.externalId === r.externalId || (i.title.toLowerCase() === r.title.toLowerCase() && i.type === r.type));
+        const poster = r.poster
+          ? `<img src="${escapeHtml(r.poster)}" alt="${escapeHtml(r.title)}" class="w-full h-full object-cover" loading="lazy" onerror="this.outerHTML=window.__fallback('${escapeHtml(r.title)}','${r.type}')" />`
+          : fallbackPoster(r.title, r.type);
+        const badge = r.type === 'series' ? 'SÉRIE' : 'FILM';
+        return `<div class="flex items-center gap-3 p-2.5 rounded-m3-md bg-m3-surfaceHigh border border-m3-outlineVariant/50"><div class="w-12 h-[72px] shrink-0 rounded-lg overflow-hidden bg-m3-surfaceHighest">${poster}</div><div class="flex-1 min-w-0"><div class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider bg-m3-primaryContainer text-m3-onPrimaryContainer">${badge}</span><h4 class="text-sm font-semibold text-m3-onSurface truncate">${escapeHtml(r.title)}</h4></div><p class="text-xs text-m3-onSurfaceVariant mt-0.5">${escapeHtml(r.year || 'n.c.')}</p></div><button data-ext="${escapeHtml(r.externalId)}" ${exists ? 'disabled' : ''} class="add-hit shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-bold ${exists ? 'bg-m3-secondaryContainer/50 text-m3-primary' : 'bg-m3-primary text-m3-onPrimary m3-press'}">${exists ? '✓' : '+'}</button></div>`;
+      }
+
+      function renderSearchTabsAndResults() {
+        const movies = lastSearchResults.filter(r => r.type === 'movie');
+        const series = lastSearchResults.filter(r => r.type === 'series');
+        $('sCntAll').textContent = lastSearchResults.length;
+        $('sCntMovie').textContent = movies.length;
+        $('sCntSeries').textContent = series.length;
+        $('searchTabsBar').classList.toggle('hidden', lastSearchResults.length === 0);
+
+        document.querySelectorAll('.sfilter-btn').forEach(btn => {
+          const active = btn.dataset.sfilter === searchFilter;
+          btn.className = `sfilter-btn h-7 px-3 rounded-full text-xs font-semibold ${
+            active ? 'bg-m3-primaryContainer text-m3-onPrimaryContainer' : 'bg-m3-surfaceHigh text-m3-onSurfaceVariant border border-m3-outlineVariant'
+          }`;
+        });
+
+        const showMovies = searchFilter === 'all' || searchFilter === 'movie';
+        const showSeries = searchFilter === 'all' || searchFilter === 'series';
+        const sections = [];
+
+        if (showMovies) {
+          sections.push(`<div><div class="flex items-center justify-between mb-2"><h3 class="text-xs font-bold uppercase tracking-wider text-m3-primary">Films (${movies.length})</h3></div>${
+            movies.length
+              ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${movies.map(renderSearchResultCard).join('')}</div>`
+              : `<p class="text-xs text-m3-onSurfaceVariant py-3 px-3 rounded-m3-sm bg-m3-surfaceHigh/60">Aucun film trouvé pour cette requête.</p>`
+          }</div>`);
+        }
+        if (showSeries) {
+          sections.push(`<div><div class="flex items-center justify-between mb-2"><h3 class="text-xs font-bold uppercase tracking-wider text-m3-onSurfaceVariant">Séries (${series.length})</h3></div>${
+            series.length
+              ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${series.map(renderSearchResultCard).join('')}</div>`
+              : `<p class="text-xs text-m3-onSurfaceVariant py-3 px-3 rounded-m3-sm bg-m3-surfaceHigh/60">Aucune série trouvée pour cette requête.</p>`
+          }</div>`);
+        }
+
+        searchResults.innerHTML = sections.join('');
+
+        searchResults.querySelectorAll('.add-hit:not([disabled])').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const picked = lastSearchResults.find(r => r.externalId === btn.dataset.ext);
+            if (!picked) return;
+            items.push({
+              id: `id-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              externalId: picked.externalId,
+              title: picked.title,
+              type: picked.type === 'series' ? 'series' : 'movie',
+              year: picked.year,
+              poster: picked.poster,
+              status: 'watched',
+              rating: 0,
+              notes: ''
+            });
+            saveItems();
+            renderGrid();
+            btn.disabled = true;
+            btn.className = 'add-hit shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-bold bg-m3-secondaryContainer/50 text-m3-primary';
+            btn.textContent = '✓';
+            toast(`« ${picked.title} » ajouté (${picked.type === 'series' ? 'Série' : 'Film'})`);
+          });
+        });
+      }
+
+      async function searchOnline(q) {
+        const clean = q.trim();
+        if (clean.length < 2) { onlineSection.classList.add('hidden'); return; }
+        const token = ++searchToken;
+        onlineSection.classList.remove('hidden');
+        queryLabel.textContent = clean;
+        searchLoading.classList.remove('hidden');
+        searchEmpty.classList.add('hidden');
+        $('searchTabsBar').classList.add('hidden');
+        searchResults.innerHTML = '';
+
+        const enc = encodeURIComponent(clean);
+        const builtinHits = searchBuiltinMovies(clean);
+
+        const [itunesRes, wikiFrRes, wikiEnRes, archiveRes, seriesRes] = await Promise.allSettled([
+          fetchItunesMovies(clean),
+          fetchWikipediaLangMovies('fr', clean),
+          fetchWikipediaLangMovies('en', clean),
+          fetchArchiveMovies(clean),
+          fetch(`https://api.tvmaze.com/search/shows?q=${enc}`).then(r => r.json())
+        ]);
+        if (token !== searchToken) return;
+
+        const itunesMovies = itunesRes.status === 'fulfilled' ? itunesRes.value : [];
+        const wikiFrMovies = wikiFrRes.status === 'fulfilled' ? wikiFrRes.value : [];
+        const wikiEnMovies = wikiEnRes.status === 'fulfilled' ? wikiEnRes.value : [];
+        const archiveMovies = archiveRes.status === 'fulfilled' ? archiveRes.value : [];
+
+        // Fusion dédupliquée des films (catalogue intégré en tête si correspondance exacte, puis APIs)
+        const movieMap = new Map();
+        const addMovie = m => {
+          const key = `${normalizeSearchText(m.title)}|${m.year || ''}`;
+          if (!movieMap.has(key)) movieMap.set(key, m);
+          else if (!movieMap.get(key).poster && m.poster) movieMap.set(key, { ...movieMap.get(key), poster: m.poster });
+        };
+        builtinHits.forEach(addMovie);
+        itunesMovies.forEach(addMovie);
+        wikiFrMovies.forEach(addMovie);
+        wikiEnMovies.forEach(addMovie);
+        archiveMovies.forEach(addMovie);
+        const movies = Array.from(movieMap.values()).slice(0, 18);
+
+        const series = [];
+        if (seriesRes.status === 'fulfilled' && Array.isArray(seriesRes.value)) {
+          seriesRes.value.slice(0, 8).forEach(e => {
+            const s = e.show;
+            if (!s?.name) return;
+            const img = s.image?.original || s.image?.medium || '';
+            series.push({
+              externalId: `tvmaze-${s.id}`,
+              title: s.name,
+              type: 'series',
+              year: (s.premiered || '').slice(0, 4),
+              poster: img ? img.replace(/^http:/, 'https:') : ''
+            });
+          });
+        }
+
+        lastDiag = {
+          query: clean,
+          sources: [
+            { name: 'Catalogue intégré (~150 films)', count: builtinHits.length, ok: true },
+            { name: 'iTunes Search (FR/US)', count: itunesMovies.length, ok: itunesRes.status === 'fulfilled' },
+            { name: 'Wikipédia FR', count: wikiFrMovies.length, ok: wikiFrRes.status === 'fulfilled' },
+            { name: 'Wikipédia EN', count: wikiEnMovies.length, ok: wikiEnRes.status === 'fulfilled' },
+            { name: 'Archive.org', count: archiveMovies.length, ok: archiveRes.status === 'fulfilled' },
+            { name: 'TVMaze (Séries)', count: series.length, ok: seriesRes.status === 'fulfilled' },
+          ]
+        };
+
+        lastSearchResults = [...movies, ...series];
+        searchLoading.classList.add('hidden');
+        const activeSources = lastDiag.sources.filter(s => s.count > 0).map(s => s.name.split(' ')[0]);
+        $('searchSourceHint').textContent = activeSources.length ? activeSources.join(' • ') : 'Aucune source active';
+
+        if (!lastSearchResults.length) {
+          searchEmpty.classList.remove('hidden');
+          return;
+        }
+        renderSearchTabsAndResults();
+      }
+
+      function renderDiagModal() {
+        $('diagQuery').textContent = lastDiag.query;
+        if (!lastDiag.sources.length) {
+          $('diagList').innerHTML = '<div class="p-3 rounded-m3-sm bg-m3-surfaceHigh text-m3-onSurfaceVariant">Lance une recherche pour voir l’état des sources.</div>';
+          return;
+        }
+        $('diagList').innerHTML = lastDiag.sources.map(s => `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-m3-sm bg-m3-surfaceHigh border border-m3-outlineVariant/50">
+            <span class="text-m3-onSurface font-medium">${escapeHtml(s.name)}</span>
+            <span class="font-bold ${s.count > 0 ? 'text-m3-primary' : 'text-m3-onSurfaceVariant'}">${s.count} résultat${s.count > 1 ? 's' : ''}</span>
+          </div>
+        `).join('');
+      }
+
+      function renderChips() {
+        document.querySelectorAll('.type-chip').forEach(btn => {
+          const active = btn.dataset.type === typeFilter;
+          btn.className = `type-chip h-8 px-3.5 rounded-full text-xs sm:text-sm font-medium m3-press ${
+            active ? 'bg-m3-primaryContainer text-m3-onPrimaryContainer' : 'bg-m3-surfaceContainer text-m3-onSurfaceVariant border border-m3-outlineVariant'
+          }`;
+        });
+      }
+
+      function renderGrid() {
+        renderChips();
+        $('cntAll').textContent = items.length;
+        $('cntMovie').textContent = items.filter(i => i.type === 'movie').length;
+        $('cntSeries').textContent = items.filter(i => i.type === 'series').length;
+
+        const list = items
+          .filter(i => (typeFilter === 'all' || i.type === typeFilter) && (statusFilter === 'all' || i.status === statusFilter))
+          .sort((a, b) => {
+            if (sortMode === 'alpha-desc') return sortTitle(b.title).localeCompare(sortTitle(a.title), 'fr');
+            if (sortMode === 'rating-desc') return (b.rating || 0) - (a.rating || 0);
+            if (sortMode === 'year-desc') return (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0);
+            if (sortMode === 'year-asc') return (parseInt(a.year, 10) || 9999) - (parseInt(b.year, 10) || 9999);
+            return sortTitle(a.title).localeCompare(sortTitle(b.title), 'fr');
+          });
+
+        visibleBadge.textContent = list.length;
+        emptyState.classList.toggle('hidden', list.length > 0);
+        gridContainer.innerHTML = list.map(it => {
+          const statusMap = { watched: 'Vu', watching: 'En cours', watchlist: 'À voir' };
+          const prog = it.type === 'series' && (it.season || it.episode) ? `S${it.season || 1}·E${it.episode || 1}` : '';
+          const poster = it.poster
+            ? `<img src="${escapeHtml(it.poster)}" alt="${escapeHtml(it.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.outerHTML=window.__fallback('${escapeHtml(it.title)}','${it.type}')" />`
+            : fallbackPoster(it.title, it.type);
+          return `<article data-id="${escapeHtml(it.id)}" class="card-item group relative rounded-m3-lg overflow-hidden poster-ratio bg-m3-surfaceHigh border border-m3-outlineVariant/60 cursor-pointer m3-press">${poster}<div class="absolute top-2 left-2 right-2 flex justify-between gap-1 pointer-events-none"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-black/65 text-white backdrop-blur-md">${statusMap[it.status] || 'Vu'}</span>${prog ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-m3-primaryContainer/90 text-m3-onPrimaryContainer">${prog}</span>` : ''}</div><div class="poster-overlay absolute inset-x-0 bottom-0 pt-10 pb-3 px-3"><h3 class="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2">${escapeHtml(it.title)}</h3><div class="flex items-center justify-between mt-1 text-[11px] text-white/75"><span>${escapeHtml(it.year || '—')}</span><span>${'★'.repeat(it.rating || 0)}</span></div></div></article>`;
+        }).join('');
+
+        gridContainer.querySelectorAll('.card-item').forEach(el => {
+          el.addEventListener('click', () => openDetail(el.dataset.id));
+        });
+      }
+
+      async function searchOnline(q) {
+        const clean = q.trim();
+        if (clean.length < 2) { onlineSection.classList.add('hidden'); return; }
+        const token = ++searchToken;
+        onlineSection.classList.remove('hidden');
+        queryLabel.textContent = clean;
+        searchLoading.classList.remove('hidden');
+        searchEmpty.classList.add('hidden');
+        searchResults.innerHTML = '';
+
+        const enc = encodeURIComponent(clean);
+        const [movies, series] = await Promise.allSettled([
+          fetch(`https://itunes.apple.com/search?entity=movie&limit=8&country=FR&term=${enc}`).then(r => r.json()),
+          fetch(`https://api.tvmaze.com/search/shows?q=${enc}`).then(r => r.json())
+        ]);
+        if (token !== searchToken) return;
+
+        const out = [];
+        if (movies.status === 'fulfilled' && Array.isArray(movies.value?.results)) {
+          movies.value.results.forEach(m => {
+            if (!m.trackName) return;
+            out.push({
+              externalId: `itunes-${m.trackId}`,
+              title: m.trackName,
+              type: 'movie',
+              year: (m.releaseDate || '').slice(0, 4),
+              poster: m.artworkUrl100 ? m.artworkUrl100.replace(/100x100bb/i, '600x900bb') : ''
+            });
+          });
+        }
+        if (series.status === 'fulfilled' && Array.isArray(series.value)) {
+          series.value.slice(0, 8).forEach(e => {
+            const s = e.show;
+            if (!s?.name) return;
+            const img = s.image?.original || s.image?.medium || '';
+            out.push({
+              externalId: `tvmaze-${s.id}`,
+              title: s.name,
+              type: 'series',
+              year: (s.premiered || '').slice(0, 4),
+              poster: img ? img.replace(/^http:/, 'https:') : ''
+            });
+          });
+        }
+
+        searchLoading.classList.add('hidden');
+        if (!out.length) { searchEmpty.classList.remove('hidden'); return; }
+
+        searchResults.innerHTML = out.map((r, idx) => {
+          const exists = items.some(i => i.externalId === r.externalId || i.title.toLowerCase() === r.title.toLowerCase());
+          const poster = r.poster ? `<img src="${escapeHtml(r.poster)}" class="w-full h-full object-cover" loading="lazy" />` : fallbackPoster(r.title, r.type);
+          return `<div class="flex items-center gap-3 p-2.5 rounded-m3-md bg-m3-surfaceHigh border border-m3-outlineVariant/50"><div class="w-12 h-[72px] shrink-0 rounded-lg overflow-hidden bg-m3-surfaceHighest">${poster}</div><div class="flex-1 min-w-0"><h4 class="text-sm font-semibold text-m3-onSurface truncate">${escapeHtml(r.title)}</h4><p class="text-xs text-m3-onSurfaceVariant">${r.type === 'series' ? 'Série' : 'Film'} • ${escapeHtml(r.year || 'n.c.')}</p></div><button data-idx="${idx}" ${exists ? 'disabled' : ''} class="add-hit shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-bold ${exists ? 'bg-m3-secondaryContainer/50 text-m3-primary' : 'bg-m3-primary text-m3-onPrimary m3-press'}">${exists ? '✓' : '+'}</button></div>`;
+        }).join('');
+
+        searchResults.querySelectorAll('.add-hit:not([disabled])').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const picked = out[Number(btn.dataset.idx)];
+            items.push({ id: `id-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, ...picked, status: 'watched', rating: 0, notes: '' });
+            saveItems();
+            renderGrid();
+            btn.disabled = true;
+            btn.textContent = '✓';
+            toast(`« ${picked.title} » ajouté`);
+          });
+        });
+      }
+
+      function openDetail(id) {
+        const it = items.find(i => i.id === id);
+        if (!it) return;
+        editingId = id;
+        tempRating = it.rating || 0;
+        tempStatus = it.status || 'watched';
+        $('detailTitle').textContent = it.title;
+        $('detailYear').textContent = it.year ? `Sortie en ${it.year}` : '';
+        $('detailBadge').textContent = it.type === 'series' ? 'Série' : 'Film';
+        $('detailPoster').innerHTML = it.poster ? `<img src="${escapeHtml(it.poster)}" class="w-full h-full object-cover" />` : fallbackPoster(it.title, it.type);
+        $('notesInput').value = it.notes || '';
+        $('seriesProgressBox').classList.toggle('hidden', it.type !== 'series');
+        $('seasonInput').value = it.season || '';
+        $('episodeInput').value = it.episode || '';
+        paintStatus();
+        paintStars();
+        $('detailBackdrop').classList.remove('hidden');
+      }
+
+      function paintStatus() {
+        document.querySelectorAll('.status-btn').forEach(b => {
+          const active = b.dataset.status === tempStatus;
+          b.className = `status-btn h-10 rounded-full text-xs font-semibold border ${active ? 'bg-m3-primaryContainer text-m3-onPrimaryContainer border-m3-primary/40' : 'bg-m3-surfaceHigh text-m3-onSurfaceVariant border-m3-outlineVariant'}`;
+        });
+      }
+      function paintStars() {
+        $('detailRatingText').textContent = `${tempRating} / 5`;
+        $('detailStars').innerHTML = [1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}" class="text-2xl ${v <= tempRating ? 'text-white' : 'text-[#3C3C44]'}">★</button>`).join('');
+        $('detailStars').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          const v = Number(b.dataset.v);
+          tempRating = tempRating === v ? 0 : v;
+          paintStars();
+        }));
+      }
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR) {
+        const rec = new SR();
+        rec.lang = 'fr-FR';
+        rec.onstart = () => voiceBtn.classList.add('mic-listening');
+        rec.onend = () => voiceBtn.classList.remove('mic-listening');
+        rec.onresult = e => {
+          const txt = e.results?.[0]?.[0]?.transcript || '';
+          if (txt) { searchInput.value = txt; clearSearchBtn.classList.remove('hidden'); searchOnline(txt); toast(`Vocal : « ${txt} »`); }
+        };
+        voiceBtn.addEventListener('click', () => { try { rec.start(); } catch (_) {} });
+      } else {
+        voiceBtn.addEventListener('click', () => toast('Micro non supporté ici'));
+      }
+
+      document.querySelectorAll('.type-chip').forEach(b => b.addEventListener('click', () => { typeFilter = b.dataset.type; renderGrid(); }));
+      document.querySelectorAll('.sfilter-btn').forEach(b => b.addEventListener('click', () => { searchFilter = b.dataset.sfilter; renderSearchTabsAndResults(); }));
+      $('statusFilter').addEventListener('change', e => { statusFilter = e.target.value; renderGrid(); });
+      $('sortSelect').addEventListener('change', e => { sortMode = e.target.value; renderGrid(); });
+
+      searchInput.addEventListener('input', e => {
+        clearSearchBtn.classList.toggle('hidden', !e.target.value.length);
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => searchOnline(e.target.value), 350);
+      });
+      clearSearchBtn.addEventListener('click', () => { searchInput.value = ''; clearSearchBtn.classList.add('hidden'); onlineSection.classList.add('hidden'); });
+      $('closeOnlineBtn').addEventListener('click', () => onlineSection.classList.add('hidden'));
+
+      $('menuBtn').addEventListener('click', e => { e.stopPropagation(); menuDropdown.classList.toggle('hidden'); });
+      document.addEventListener('click', e => { if (!menuDropdown.contains(e.target) && e.target !== $('menuBtn')) menuDropdown.classList.add('hidden'); });
+
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+      $('installBtn').addEventListener('click', async () => {
+        menuDropdown.classList.add('hidden');
+        if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+        else $('installBackdrop').classList.remove('hidden');
+      });
+      $('closeInstallBtn').addEventListener('click', () => $('installBackdrop').classList.add('hidden'));
+      $('okInstallBtn').addEventListener('click', () => $('installBackdrop').classList.add('hidden'));
+
+      const dl = (name, text, mime) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+        a.download = name;
+        a.click();
+        toast(`${name} téléchargé`);
+      };
+      $('dlManifestBtn').addEventListener('click', () => dl('manifest.json', JSON.stringify(MANIFEST_OBJ, null, 2), 'application/manifest+json'));
+      $('dlSwBtn').addEventListener('click', () => dl('sw.js', SW_TEXT, 'application/javascript'));
+
+      $('exportBtn').addEventListener('click', () => { menuDropdown.classList.add('hidden'); dl(`cinetheque-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(items, null, 2), 'application/json'); });
+      $('importInput').addEventListener('change', e => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          try {
+            const arr = JSON.parse(ev.target.result);
+            if (!Array.isArray(arr)) throw 0;
+            items = arr; saveItems(); renderGrid(); toast('Import réussi');
+          } catch (_) { toast('JSON invalide'); }
+        };
+        r.readAsText(f);
+        e.target.value = '';
+      });
+
+      const openManual = pre => { $('manualForm').reset(); if (pre) $('manualTitle').value = pre; $('manualBackdrop').classList.remove('hidden'); };
+      $('fabBtn').addEventListener('click', () => openManual(''));
+      $('emptyManualBtn').addEventListener('click', () => openManual(''));
+      $('emptySearchManualBtn').addEventListener('click', () => openManual(searchInput.value.trim()));
+      $('manualMenuBtn').addEventListener('click', () => { menuDropdown.classList.add('hidden'); openManual(''); });
+      $('diagMenuBtn').addEventListener('click', () => { menuDropdown.classList.add('hidden'); renderDiagModal(); $('diagBackdrop').classList.remove('hidden'); });
+      $('closeDiagBtn').addEventListener('click', () => $('diagBackdrop').classList.add('hidden'));
+      $('okDiagBtn').addEventListener('click', () => $('diagBackdrop').classList.add('hidden'));
+      $('closeManualBtn').addEventListener('click', () => $('manualBackdrop').classList.add('hidden'));
+      $('cancelManualBtn').addEventListener('click', () => $('manualBackdrop').classList.add('hidden'));
+      $('manualForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = $('manualTitle').value.trim();
+        if (!title) return;
+        items.push({ id: `m-${Date.now()}`, title, type: $('manualType').value, year: $('manualYear').value.trim(), status: $('manualStatus').value, poster: $('manualPoster').value.trim(), rating: 0, notes: '' });
+        saveItems(); renderGrid(); $('manualBackdrop').classList.add('hidden'); toast(`« ${title} » ajouté`);
+      });
+
+      document.querySelectorAll('.status-btn').forEach(b => b.addEventListener('click', () => { tempStatus = b.dataset.status; paintStatus(); }));
+      $('closeDetailBtn').addEventListener('click', () => $('detailBackdrop').classList.add('hidden'));
+      $('saveDetailBtn').addEventListener('click', () => {
+        const it = items.find(i => i.id === editingId);
+        if (!it) return;
+        it.status = tempStatus;
+        it.rating = tempRating;
+        it.notes = $('notesInput').value.trim();
+        if (it.type === 'series') { it.season = Number($('seasonInput').value) || null; it.episode = Number($('episodeInput').value) || null; }
+        saveItems(); renderGrid(); $('detailBackdrop').classList.add('hidden'); toast('Enregistré');
+      });
+      $('deleteBtn').addEventListener('click', () => {
+        items = items.filter(i => i.id !== editingId);
+        saveItems(); renderGrid(); $('detailBackdrop').classList.add('hidden'); toast('Supprimé');
+      });
+
+      $('accountBtn').addEventListener('click', () => $('accountBackdrop').classList.remove('hidden'));
+      $('closeAccountBtn').addEventListener('click', () => $('accountBackdrop').classList.add('hidden'));
+      $('okAccountBtn').addEventListener('click', () => $('accountBackdrop').classList.add('hidden'));
+      $('toggleSimGoogleBtn').addEventListener('click', () => {
+        profile = profile.mode === 'google' ? { mode: 'local', label: 'LOC' } : { mode: 'google', label: 'G' };
+        saveProfile(); syncProfileUI(); toast(profile.mode === 'google' ? 'Profil Google simulé activé' : 'Retour au mode local');
+      });
+
+      syncProfileUI();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
